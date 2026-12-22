@@ -103,6 +103,16 @@ h1, h2, h3, h4 {
   white-space: nowrap;
 }
 
+.desktop-only {
+  display: inline;
+}
+
+@media (max-width: 767.98px) {
+  .desktop-only {
+    display: none;
+  }
+}
+
 p {
   margin: 0;
 }
@@ -545,6 +555,61 @@ a:hover {
   }
   .cover-fan:hover .fan-1 {
     transform: translateY(-10px) rotate(0deg) scale(1.04);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .hero {
+    padding-top: 18px;
+    padding-bottom: 44px;
+  }
+  .hero-grid {
+    gap: 18px;
+  }
+  .hero-visual {
+    order: -1;
+    padding: 0;
+  }
+  .cover-halo {
+    width: 236px;
+    height: 236px;
+  }
+  .cover-fan {
+    width: 300px;
+    height: 218px;
+  }
+  .fan-card {
+    width: 138px;
+    margin-left: -69px;
+    top: 16px;
+  }
+  .fan-5 { transform: translateX(-64px) rotate(-20deg) scale(0.86); }
+  .fan-3 { transform: translateX(64px) rotate(20deg) scale(0.86); }
+  .fan-4 { transform: translateX(-36px) rotate(-10deg) scale(0.93); }
+  .fan-2 { transform: translateX(36px) rotate(10deg) scale(0.93); }
+  .fan-1 { transform: translateY(-5px) rotate(0deg) scale(1.02); }
+  .eyebrow {
+    font-size: 13px;
+    margin-bottom: 10px;
+  }
+  .hero h1 {
+    font-size: 34px;
+    margin-bottom: 12px;
+  }
+  .hero-subhead {
+    font-size: 18px;
+    line-height: 1.55;
+    margin-bottom: 20px;
+  }
+  .hero-actions {
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  #hero-primary-btn,
+  #final-complete-btn {
+    padding: 13px 14px;
+    font-size: 16.5px;
+    white-space: nowrap;
   }
 }
 
