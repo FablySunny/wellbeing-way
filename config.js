@@ -1,0 +1,47 @@
+/**
+ * The Wellbeing Way — Site Configuration
+ *
+ * Edit the values below to update prices, package contents, checkout links,
+ * support email and Meta Pixel across the entire page.
+ *
+ * Note: Kept as classic global constants (without `export`) so opening
+ * index.html directly in a browser works with no build step and no CORS errors,
+ * while also working identically on Cloudflare Pages.
+ */
+
+const PACKAGES = [
+  {
+    id: "basic",
+    name: "Basic Sleep Package",
+    price: 14.99,
+    tagline: "The programme and your tracker",
+    pdfCount: 2,
+    includes: [
+      "The 14-Day Better Sleep Programme",
+      "The Daily Sleep Tracker"
+    ],
+    checkoutUrl: "[WHOP_BASIC_CHECKOUT_URL]",
+    recommended: false
+  },
+  {
+    id: "complete",
+    name: "Complete Sleep Package",
+    price: 24.99,
+    tagline: "All five guides, everything you need",
+    pdfCount: 5,
+    includes: [
+      "The 14-Day Better Sleep Programme",
+      "The Daily Sleep Tracker",
+      "Evening Sleep & Wake Checklist",
+      "Sleep-Disrupting Habits: A Practical Guide",
+      "When to Seek Medical Advice About Sleep"
+    ],
+    checkoutUrl: "[WHOP_COMPLETE_CHECKOUT_URL]",
+    recommended: true,
+    badge: "Best value"
+  }
+];
+
+const CURRENCY = "USD";
+const SUPPORT_EMAIL = "[support@yourdomain.com]";
+const META_PIXEL_ID = ""; // leave empty until ready; skip the pixel when empty
