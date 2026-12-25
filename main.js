@@ -594,11 +594,94 @@
   }
 
   /* ------------------------------------------------------------------------
+     Slide-out Sidebar Drawer
+     ------------------------------------------------------------------------ */
+  function initSidebar() {
+    const toggleBtn = document.getElementById("menu-toggle");
+    const sidebar = document.getElementById("site-sidebar");
+    const backdrop = document.getElementById("sidebar-backdrop");
+    const closeBtn = document.getElementById("sidebar-close");
+    if (!toggleBtn || !sidebar || !backdrop) return;
+
+    let closeTimer = null;
+
+    function openSidebar() {
+      if (closeTimer) {
+        clearTimeout(closeTimer);
+        closeTimer = null;
+      }
+      if (toastEl) {
+        if (toastTimer) clearTimeout(toastTimer);
+        toastEl.hidden = true;
+      }
+      sidebar.hidden = false;
+      backdrop.hidden = false;
+      sidebar.setAttribute("aria-hidden", "false");
+      toggleBtn.setAttribute("aria-expanded", "true");
+      document.body.classList.add("sidebar-open");
+      // Force reflow so CSS transition runs smoothly
+      void sidebar.offsetWidth;
+      sidebar.classList.add("is-open");
+      backdrop.classList.add("is-open");
+      if (closeBtn) closeBtn.focus();
+    }
+
+    function closeSidebar(restoreFocus) {
+      if (sidebar.hidden) return;
+      sidebar.classList.remove("is-open");
+      backdrop.classList.remove("is-open");
+      sidebar.setAttribute("aria-hidden", "true");
+      toggleBtn.setAttribute("aria-expanded", "false");
+      document.body.classList.remove("sidebar-open");
+      closeTimer = setTimeout(function () {
+        sidebar.hidden = true;
+        backdrop.hidden = true;
+        closeTimer = null;
+      }, 260);
+      if (restoreFocus && typeof toggleBtn.focus === "function") {
+        toggleBtn.focus();
+      }
+    }
+
+    toggleBtn.addEventListener("click", function () {
+      const isExpanded = toggleBtn.getAttribute("aria-expanded") === "true";
+      if (isExpanded) {
+        closeSidebar(false);
+      } else {
+        openSidebar();
+      }
+    });
+
+    if (closeBtn) {
+      closeBtn.addEventListener("click", function () {
+        closeSidebar(true);
+      });
+    }
+
+    backdrop.addEventListener("click", function () {
+      closeSidebar(true);
+    });
+
+    sidebar.querySelectorAll("a[href^='#']").forEach(function (link) {
+      link.addEventListener("click", function () {
+        closeSidebar(false);
+      });
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !sidebar.hidden) {
+        closeSidebar(true);
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
      Boot
      ------------------------------------------------------------------------ */
   renderPackages();
   renderComparisonTable();
   syncDynamicCopy();
+  initSidebar();
   initFaq();
   initObservers();
   initPolicyModals();

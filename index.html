@@ -45,10 +45,39 @@
   <!-- 1. Header -->
   <header class="site-header" id="top">
     <div class="container header-inner">
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-sidebar">
+        <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
       <a class="wordmark" href="#top" aria-label="The Wellbeing Way — Back to top">The Wellbeing Way</a>
-      <a class="btn btn-header" href="#packages"><span class="btn-label">Choose <span class="desktop-only">your </span>package</span></a>
+      <span class="header-spacer" aria-hidden="true"></span>
     </div>
   </header>
+
+  <!-- Slide-out Navigation Sidebar -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+  <aside class="sidebar-drawer" id="site-sidebar" aria-label="Site navigation" aria-hidden="true" hidden>
+    <div class="sidebar-header">
+      <span class="sidebar-brand">The Wellbeing Way</span>
+      <button class="sidebar-close" id="sidebar-close" type="button" aria-label="Close menu">&times;</button>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Page sections">
+      <a class="sidebar-link" href="#top">Home</a>
+      <a class="sidebar-link" href="#packages">Packages</a>
+      <a class="sidebar-link" href="#whats-inside">What's Inside</a>
+      <a class="sidebar-link" href="#how-it-works">How It Works</a>
+      <a class="sidebar-link" href="#why-it-works">Our Approach</a>
+      <a class="sidebar-link" href="#compare">Compare Packages</a>
+      <a class="sidebar-link" href="#faq">FAQ</a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a class="btn btn-primary btn-full sidebar-cta" href="#packages">Choose your package</a>
+      <p class="sidebar-support">Support: <span data-support-email>[support@yourdomain.com]</span></p>
+    </div>
+  </aside>
 
   <main id="main-content">
     <!-- 2. Hero -->
@@ -148,7 +177,7 @@
     </section>
 
     <!-- 5. What's inside -->
-    <section class="section section-white" aria-labelledby="inside-heading">
+    <section class="section section-white" id="whats-inside" aria-labelledby="inside-heading">
       <div class="container">
         <div class="section-header">
           <p class="section-label">Inside the series</p>
@@ -231,7 +260,7 @@
     </section>
 
     <!-- 6. How it works -->
-    <section class="section section-sage-tint" aria-labelledby="how-heading">
+    <section class="section section-sage-tint" id="how-it-works" aria-labelledby="how-heading">
       <div class="container">
         <div class="section-header">
           <p class="section-label">Simple from start to finish</p>
@@ -261,7 +290,7 @@
     </section>
 
     <!-- 7. Why it works -->
-    <section class="section section-cream" aria-labelledby="why-heading">
+    <section class="section section-cream" id="why-it-works" aria-labelledby="why-heading">
       <div class="container why-grid">
         <figure class="editorial-figure why-figure">
           <img src="images/lifestyle-evening.webp" alt="A calm bedside table with herbal tea, an open linen notebook, wooden pen and dried eucalyptus beside cream linen bedding" width="960" height="720" loading="lazy" decoding="async">
@@ -302,7 +331,7 @@
     <!-- testimonials -->
 
     <!-- 8. Comparison table -->
-    <section class="section section-white" aria-labelledby="compare-heading">
+    <section class="section section-white" id="compare" aria-labelledby="compare-heading">
       <div class="container">
         <div class="section-header">
           <p class="section-label">Side by side</p>
@@ -317,7 +346,7 @@
     </section>
 
     <!-- 9. FAQ -->
-    <section class="section section-cream" aria-labelledby="faq-heading">
+    <section class="section section-cream" id="faq" aria-labelledby="faq-heading">
       <div class="container faq-container">
         <div class="section-header">
           <p class="section-label">Common questions</p>
