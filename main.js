@@ -204,15 +204,18 @@
     const grid = document.getElementById("packages-grid");
     if (!grid || !packages.length) return;
 
-    const allGuides = completePkg ? completePkg.includes : [];
+    // Show Basic ($14.99) first and Complete ($24.99) below on mobile / right on desktop
+    const ordered = packages.slice().sort(function (a, b) {
+      return Number(Boolean(a.recommended)) - Number(Boolean(b.recommended));
+    });
 
-    grid.innerHTML = packages
+    grid.innerHTML = ordered
       .map(function (pkg) {
         const isRec = Boolean(pkg.recommended);
         const priceStr = formatPrice(pkg.price);
-        const shortLabel = isRec ? "Buy Complete" : "Buy Basic";
+        const ctaLabel = isRec ? "Get Complete" : "Choose Basic";
         const cardClasses = isRec ? "package-card package-card-recommended" : "package-card";
-        const btnClasses = isRec ? "btn btn-primary btn-full btn-lg" : "btn btn-outline btn-full btn-lg";
+        const btnClasses = isRec ? "btn btn-primary btn-full btn-pkg" : "btn btn-outline btn-full btn-pkg";
 
         const badgeHtml = isRec && pkg.badge
           ? '<span class="package-badge">' + escapeHtml(pkg.badge) + "</span>"
@@ -225,30 +228,58 @@
           if (extraCount > 0 && priceDiff > 0) {
             valueNoteHtml =
               '<p class="package-value-note">' +
-              extraCount + " extra guides for just " + formatDiff(priceDiff) + " more" +
+              "Includes all " + basicPkg.pdfCount + " core guides + " + extraCount +
+              " extra for just " + formatDiff(priceDiff) + " more" +
               "</p>";
           }
         }
 
-        const includedItems = pkg.includes.map(function (title) {
-          return (
-            '<li><span class="item-mark item-mark-yes" aria-hidden="true">&#10003;</span>' +
-            "<span>" + escapeHtml(title) + "</span></li>"
-          );
-        });
+        const basicIncludes = basicPkg ? basicPkg.includes : [];
+        let listItemsHtml = "";
 
-        const excludedItems = isRec
-          ? []
-          : allGuides
-              .filter(function (title) {
-                return pkg.includes.indexOf(title) === -1;
-              })
-              .map(function (title) {
-                return (
-                  '<li class="is-excluded"><span class="item-mark item-mark-no" aria-hidden="true">&mdash;</span>' +
-                  '<span><span class="sr-only">Not included: </span>' + escapeHtml(title) + "</span></li>"
-                );
-              });
+        if (isRec && basicPkg && pkg.id !== basicPkg.id) {
+          const coreGuides = pkg.includes.filter(function (title) {
+            return basicIncludes.indexOf(title) !== -1;
+          });
+          const extraGuides = pkg.includes.filter(function (title) {
+            return basicIncludes.indexOf(title) === -1;
+          });
+
+          listItemsHtml += coreGuides
+            .map(function (title) {
+              return (
+                '<li><span class="item-mark item-mark-yes" aria-hidden="true">&#10003;</span>' +
+                "<span>" + escapeHtml(title) + "</span></li>"
+              );
+            })
+            .join("");
+
+          if (coreGuides.length > 0 && extraGuides.length > 0) {
+            const extraWord = extraGuides.length === 1 ? "guide" : "guides";
+            listItemsHtml +=
+              '<li class="includes-divider" aria-hidden="true">' +
+              "<span>Plus " + extraGuides.length + " additional " + extraWord + "</span>" +
+              "</li>";
+          }
+
+          listItemsHtml += extraGuides
+            .map(function (title) {
+              return (
+                '<li class="is-bonus"><span class="item-mark item-mark-bonus" aria-hidden="true">&#10003;</span>' +
+                "<span>" + escapeHtml(title) + "</span></li>"
+              );
+            })
+            .join("");
+        } else {
+          listItemsHtml = pkg.includes
+            .map(function (title) {
+              return (
+                '<li><span class="item-mark item-mark-yes" aria-hidden="true">&#10003;</span>' +
+                "<span>" + escapeHtml(title) + "</span></li>"
+              );
+            })
+            .join("");
+        }
 
         const guideWord = pkg.pdfCount === 1 ? "PDF guide" : "PDF guides";
 
@@ -256,23 +287,25 @@
           '<article class="' + cardClasses + '" data-package-id="' + escapeHtml(pkg.id) + '">' +
             badgeHtml +
             '<div class="package-card-header">' +
-              '<h3 class="package-name">' + escapeHtml(pkg.name) + "</h3>" +
-              '<p class="package-tagline">' + escapeHtml(pkg.tagline) + "</p>" +
-              '<div class="package-price-row">' +
-                '<span class="package-price">' + escapeHtml(priceStr) + "</span>" +
-                '<span class="package-pdf-count">' + pkg.pdfCount + " " + guideWord + "</span>" +
+              '<div class="package-head-main">' +
+                '<div class="package-head-info">' +
+                  '<h3 class="package-name">' + escapeHtml(pkg.name) + "</h3>" +
+                  '<p class="package-tagline">' + escapeHtml(pkg.tagline) + "</p>" +
+                "</div>" +
+                '<div class="package-price-block">' +
+                  '<span class="package-price">' + escapeHtml(priceStr) + "</span>" +
+                  '<span class="package-pdf-count">' + pkg.pdfCount + " " + guideWord + "</span>" +
+                "</div>" +
               "</div>" +
               valueNoteHtml +
             "</div>" +
             '<ul class="package-includes" aria-label="Included guides">' +
-              includedItems.join("") +
-              excludedItems.join("") +
+              listItemsHtml +
             "</ul>" +
             '<div class="package-cta-wrap">' +
               '<a class="' + btnClasses + '" href="#" data-buy-package="' + escapeHtml(pkg.id) + '">' +
-                escapeHtml(shortLabel) + " &middot; " + escapeHtml(priceStr) +
+                escapeHtml(ctaLabel) + " &middot; " + escapeHtml(priceStr) +
               "</a>" +
-              '<p class="package-cta-sub">One-time payment &middot; Instant PDF download</p>' +
             "</div>" +
           "</article>"
         );
