@@ -1034,18 +1034,16 @@ a:hover {
 }
 
 /* --------------------------------------------------------------------------
-   3. Scrolls 3 & 4: Single-Screen Radio-Selectable Package Stack
-   Fits header + heading + Basic + Complete (all 5 guides) + Buy button
-   + reassurance note on one single mobile or laptop screen without scrolling.
+   3. Scrolls 3 & 4: Single-Screen Compact Radio Package Stack
    -------------------------------------------------------------------------- */
 .section-packages {
   background-color: var(--white);
-  padding-top: 10px;
-  padding-bottom: 16px;
+  padding-top: 12px;
+  padding-bottom: 28px;
 }
 
 .packages-container {
-  max-width: 460px;
+  max-width: 440px;
   margin: 0 auto;
   padding-inline: 12px;
 }
@@ -1057,9 +1055,8 @@ a:hover {
 
 .packages-header-compact h2 {
   font-family: var(--font-body);
-  font-size: 15.5px;
+  font-size: 16px;
   font-weight: 700;
-  line-height: 1.2;
   letter-spacing: -0.005em;
   color: var(--navy);
 }
@@ -1110,7 +1107,7 @@ a:hover {
 }
 
 .bundle-body {
-  padding: 9px 11px 9px;
+  padding: 9px 12px 10px;
 }
 
 .bundle-top-row {
@@ -1141,8 +1138,8 @@ a:hover {
 
 .bundle-radio::after {
   content: "";
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background-color: var(--navy);
   transform: scale(0);
@@ -1193,7 +1190,7 @@ a:hover {
 
 .bundle-tagline {
   font-size: 11.5px;
-  line-height: 1.25;
+  line-height: 1.3;
   color: var(--text-muted);
 }
 
@@ -1211,11 +1208,11 @@ a:hover {
   white-space: nowrap;
 }
 
-/* Compact checkmark bullets inside package card */
+/* Ultra-compact checkmark bullets inside package card */
 .bundle-bullets {
   list-style: none;
   padding: 0;
-  margin: 7px 0 0 26px;
+  margin: 6px 0 0 26px;
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -1223,16 +1220,16 @@ a:hover {
 
 .bundle-bullets li {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 6px;
   font-size: 11.5px;
-  line-height: 1.25;
+  line-height: 1.28;
   color: var(--text-body);
 }
 
 .bundle-check {
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background-color: var(--sage);
   color: var(--white);
@@ -1242,6 +1239,7 @@ a:hover {
   font-size: 8.5px;
   font-weight: 700;
   flex-shrink: 0;
+  margin-top: 1px;
 }
 
 /* Show compact bullets only on the recommended/selected card */
@@ -1249,7 +1247,7 @@ a:hover {
   display: none;
 }
 
-/* Ultra-tight Visual Included Guides Breakdown with "+" Circle Connectors */
+/* Compact Visual Included Guides Breakdown with "+" Circle Connectors */
 .bundle-breakdown {
   margin-top: 7px;
   padding-top: 6px;
@@ -1271,10 +1269,10 @@ a:hover {
 .breakdown-thumb {
   width: 26px;
   aspect-ratio: 3 / 4;
-  border-radius: 2.5px;
+  border-radius: 3px;
   overflow: hidden;
   border: 1px solid rgba(23, 39, 74, 0.12);
-  box-shadow: 0 1px 4px rgba(23, 39, 74, 0.09);
+  box-shadow: 0 1px 4px rgba(23, 39, 74, 0.1);
   background-color: var(--white);
 }
 
@@ -1286,7 +1284,7 @@ a:hover {
 
 .breakdown-title {
   font-family: var(--font-body);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 400;
   line-height: 1.22;
   color: var(--navy);
@@ -1307,7 +1305,8 @@ a:hover {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-block: 0.5px;
+  height: 12px;
+  margin-block: 0;
 }
 
 .breakdown-plus-row::before {
@@ -1328,7 +1327,7 @@ a:hover {
   border-radius: 50%;
   background-color: var(--sage);
   color: var(--white);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   line-height: 1;
   display: inline-flex;
@@ -1342,7 +1341,7 @@ a:hover {
 }
 
 .btn-buy-main {
-  min-height: 46px;
+  min-height: 48px;
   padding: 10px 18px;
   border-radius: 10px;
   background-color: var(--navy);
