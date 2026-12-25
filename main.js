@@ -326,7 +326,7 @@
           .join("");
 
         return (
-          '<div class="bundle-card' + (isSelected ? " is-selected" : "") + '" ' +
+          '<div class="bundle-card' + (isRec ? " bundle-card-recommended" : "") + (isSelected ? " is-selected" : "") + '" ' +
             'role="radio" tabindex="0" ' +
             'aria-checked="' + (isSelected ? "true" : "false") + '" ' +
             'data-package-id="' + escapeHtml(pkg.id) + '">' +
