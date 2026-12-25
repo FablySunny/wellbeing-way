@@ -35,7 +35,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet">
 
   <!-- Preload hero imagery for fast LCP on 4G -->
-  <link rel="preload" as="image" href="images/cover-1-programme.webp" type="image/webp" fetchpriority="high">
+  <link rel="preload" as="image" href="images/lifestyle-evening.webp" type="image/webp" fetchpriority="high">
 
   <link rel="stylesheet" href="styles.css?v=6">
 </head>
@@ -86,19 +86,24 @@
         <!-- Scroll 1: Edge-to-edge swipeable gallery -->
         <div class="hero-gallery" id="hero-gallery" aria-roledescription="carousel" aria-label="Product preview gallery">
           <div class="gallery-track" id="gallery-track">
-            <!-- Slide 1: Editorial studio backdrop with flagship guide standing upright -->
+            <!-- Slide 1: Calm evening tea, linen notebook & eucalyptus vase -->
+            <div class="gallery-slide">
+              <img class="slide-photo" src="images/lifestyle-evening.webp" alt="A calm bedside table with herbal tea, an open linen notebook, wooden pen and dried eucalyptus" width="960" height="720" loading="eager" decoding="sync" fetchpriority="high">
+            </div>
+
+            <!-- Slide 2: Editorial studio backdrop with flagship guide standing upright -->
             <div class="gallery-slide gallery-slide-scene">
               <div class="scene-studio-bg" aria-hidden="true"></div>
               <div class="scene-book-wrap" aria-hidden="true">
                 <div class="scene-book">
-                  <img src="images/cover-1-programme.webp" alt="The 14-Day Better Sleep Programme PDF cover" width="600" height="800" loading="eager" decoding="sync" fetchpriority="high">
+                  <img src="images/cover-1-programme.webp" alt="The 14-Day Better Sleep Programme PDF cover" width="600" height="800" loading="eager" decoding="async">
                 </div>
                 <div class="scene-book-shadow"></div>
               </div>
               <span class="scene-caption">Guide I of V &middot; 14-Day Edition</span>
             </div>
 
-            <!-- Slide 2: Fanned stack of all five PDF covers -->
+            <!-- Slide 3: Fanned stack of all five PDF covers -->
             <div class="gallery-slide gallery-slide-fan">
               <div class="fan-stage-halo" aria-hidden="true"></div>
               <div class="cover-fan">
@@ -110,14 +115,9 @@
               </div>
             </div>
 
-            <!-- Slide 3: Calm morning light bedroom -->
+            <!-- Slide 4: Calm morning light bedroom -->
             <div class="gallery-slide">
               <img class="slide-photo" src="images/lifestyle-morning.webp" alt="Soft morning sunlight falling through sheer cream linen curtains across a calm, tidy bed" width="960" height="720" loading="lazy" decoding="async">
-            </div>
-
-            <!-- Slide 4: Calm evening tea & linen notebook -->
-            <div class="gallery-slide">
-              <img class="slide-photo" src="images/lifestyle-evening.webp" alt="A calm bedside table with herbal tea, an open linen notebook, wooden pen and dried eucalyptus" width="960" height="720" loading="lazy" decoding="async">
             </div>
           </div>
 
