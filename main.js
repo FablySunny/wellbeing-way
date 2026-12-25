@@ -79,10 +79,6 @@
     return formatPrice(rounded);
   }
 
-  function isPlaceholderUrl(url) {
-    return !url || typeof url !== "string" || url.trim().startsWith("[");
-  }
-
   function isPlaceholderEmail(email) {
     return !email || email.trim().startsWith("[");
   }
@@ -114,9 +110,6 @@
   }
 
   function buildCheckoutUrl(rawUrl) {
-    if (isPlaceholderUrl(rawUrl)) {
-      return "#";
-    }
     const tracked = getTrackingParams();
     if (!tracked.length) {
       return rawUrl;
@@ -174,43 +167,17 @@
     }
   }
 
-  /* ------------------------------------------------------------------------
-     Toast feedback for placeholder checkout URLs
-     ------------------------------------------------------------------------ */
-  const toastEl = document.getElementById("checkout-toast");
-  const toastTextEl = document.getElementById("checkout-toast-text");
-  const toastCloseBtn = document.getElementById("checkout-toast-close");
-  let toastTimer = null;
-
-  function showToast(message) {
-    if (!toastEl || !toastTextEl) return;
-    toastTextEl.textContent = message;
-    toastEl.hidden = false;
-    if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () {
-      toastEl.hidden = true;
-    }, 4500);
-  }
-
-  if (toastCloseBtn) {
-    toastCloseBtn.addEventListener("click", function () {
-      if (toastTimer) clearTimeout(toastTimer);
-      toastEl.hidden = true;
-    });
-  }
-
+  /* Wire every buy link to its live checkout URL (same tab, with UTMs & Pixel) */
   function attachBuyBehavior(el, pkg) {
     if (!el || !pkg) return;
-    const placeholder = isPlaceholderUrl(pkg.checkoutUrl);
     el.setAttribute("href", buildCheckoutUrl(pkg.checkoutUrl));
     el.removeAttribute("target"); // Same tab for Facebook in-app browser
-    el.dataset.placeholder = placeholder ? "true" : "false";
     el.dataset.buyPackage = pkg.id;
 
     if (el.dataset.buyBound === "true") return;
     el.dataset.buyBound = "true";
 
-    el.addEventListener("click", function (event) {
+    el.addEventListener("click", function () {
       const currentId = el.dataset.buyPackage;
       const currentPkg = packages.find(function (p) { return p.id === currentId; }) || pkg;
 
@@ -219,11 +186,6 @@
         currency: currency,
         content_name: currentPkg.name
       });
-
-      if (el.dataset.placeholder === "true") {
-        event.preventDefault();
-        showToast("Checkout coming soon. Please check back shortly.");
-      }
     });
   }
 
@@ -672,10 +634,6 @@
     function openModal(key, trigger) {
       const entry = modalContent[key];
       if (!entry) return;
-      if (toastEl) {
-        if (toastTimer) clearTimeout(toastTimer);
-        toastEl.hidden = true;
-      }
       lastTrigger = trigger || null;
       titleEl.textContent = entry.title;
       bodyEl.innerHTML = entry.paragraphs.map(function (p) { return "<p>" + escapeHtml(p) + "</p>"; }).join("");
@@ -714,7 +672,6 @@
 
     function openSidebar() {
       if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
-      if (toastEl) { if (toastTimer) clearTimeout(toastTimer); toastEl.hidden = true; }
       sidebar.hidden = false;
       backdrop.hidden = false;
       sidebar.setAttribute("aria-hidden", "false");

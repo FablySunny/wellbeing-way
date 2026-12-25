@@ -20,7 +20,7 @@ const PACKAGES = [
       "The 14-Day Better Sleep Programme",
       "The Daily Sleep Tracker"
     ],
-    checkoutUrl: "[WHOP_BASIC_CHECKOUT_URL]",
+    checkoutUrl: "https://whop.com/checkout/plan_QX2Qdn99Kv2e0/",
     recommended: false
   },
   {
@@ -36,7 +36,7 @@ const PACKAGES = [
       "Sleep-Disrupting Habits: A Practical Guide",
       "When to Seek Medical Advice About Sleep"
     ],
-    checkoutUrl: "[WHOP_COMPLETE_CHECKOUT_URL]",
+    checkoutUrl: "https://whop.com/checkout/plan_Y2UqHsZyOPUOb/",
     recommended: true,
     badge: "Best value"
   }
