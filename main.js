@@ -1,7 +1,9 @@
 /* ==========================================================================
    The Wellbeing Way — Main Script
    Reads PACKAGES, CURRENCY, SUPPORT_EMAIL and META_PIXEL_ID from config.js.
-   No dependencies, no build step, safe in Facebook in-app browser & file://.
+   Powers: Hero gallery carousel, Recognition carousel, Radio-selectable
+   package stack with "+" visual guide breakdown, Comparison table, Sidebar,
+   FAQ accordion, Sticky mobile bar, Policy modals, UTMs & Meta Pixel.
    ========================================================================== */
 
 (function () {
@@ -16,6 +18,33 @@
 
   const completePkg = packages.find(function (p) { return p.recommended; }) || packages[packages.length - 1];
   const basicPkg = packages.find(function (p) { return p.id === "basic"; }) || packages[0];
+
+  /* Active package selected in the radio stack (defaults to Complete) */
+  let selectedPkg = completePkg || packages[0] || null;
+
+  /* Cover thumbnails & short format tags for each guide title */
+  const GUIDE_META = {
+    "The 14-Day Better Sleep Programme": {
+      img: "images/cover-1-programme.webp",
+      tag: "PDF"
+    },
+    "The Daily Sleep Tracker": {
+      img: "images/cover-2-tracker.webp",
+      tag: "WORKBOOK"
+    },
+    "Evening Sleep & Wake Checklist": {
+      img: "images/cover-3-checklist.webp",
+      tag: "CHECKLIST"
+    },
+    "Sleep-Disrupting Habits: A Practical Guide": {
+      img: "images/cover-4-habits.webp",
+      tag: "PDF GUIDE"
+    },
+    "When to Seek Medical Advice About Sleep": {
+      img: "images/cover-5-medical.webp",
+      tag: "PDF GUIDE"
+    }
+  };
 
   /* ------------------------------------------------------------------------
      Helpers
@@ -67,7 +96,7 @@
       .replace(/'/g, "&#39;");
   }
 
-  /* Copy utm_* and fbclid from the current page URL onto checkout URLs */
+  /* Copy utm_* and fbclid from current URL onto checkout URLs */
   function getTrackingParams() {
     const tracked = [];
     try {
@@ -79,7 +108,7 @@
         }
       });
     } catch (err) {
-      // Ignore if URLSearchParams fails on unusual environments
+      // Ignore on unsupported environments
     }
     return tracked;
   }
@@ -110,7 +139,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     Meta Pixel (skipped completely when META_PIXEL_ID is empty)
+     Meta Pixel (skipped when META_PIXEL_ID is empty)
      ------------------------------------------------------------------------ */
   function initMetaPixel() {
     if (!metaPixelId) return;
@@ -170,24 +199,25 @@
     });
   }
 
-  /* Wire any buy link (hero, cards, comparison table, final CTA, sticky bar) */
   function attachBuyBehavior(el, pkg) {
     if (!el || !pkg) return;
     const placeholder = isPlaceholderUrl(pkg.checkoutUrl);
-    const resolvedHref = buildCheckoutUrl(pkg.checkoutUrl);
-
-    el.setAttribute("href", resolvedHref);
+    el.setAttribute("href", buildCheckoutUrl(pkg.checkoutUrl));
     el.removeAttribute("target"); // Same tab for Facebook in-app browser
     el.dataset.placeholder = placeholder ? "true" : "false";
+    el.dataset.buyPackage = pkg.id;
 
     if (el.dataset.buyBound === "true") return;
     el.dataset.buyBound = "true";
 
     el.addEventListener("click", function (event) {
+      const currentId = el.dataset.buyPackage;
+      const currentPkg = packages.find(function (p) { return p.id === currentId; }) || pkg;
+
       trackEvent("InitiateCheckout", {
-        value: pkg.price,
+        value: currentPkg.price,
         currency: currency,
-        content_name: pkg.name
+        content_name: currentPkg.name
       });
 
       if (el.dataset.placeholder === "true") {
@@ -198,13 +228,39 @@
   }
 
   /* ------------------------------------------------------------------------
-     Render Package Picker Cards from config.js
+     Update selected Buy Now button + sticky bar when radio changes
+     ------------------------------------------------------------------------ */
+  function syncSelectedPackageUI() {
+    if (!selectedPkg) return;
+    const priceStr = formatPrice(selectedPkg.price);
+
+    const buyBtn = document.getElementById("selected-buy-btn");
+    const buyLabel = document.getElementById("selected-buy-label");
+    if (buyLabel) buyLabel.textContent = "Buy now \u00B7 " + priceStr;
+    if (buyBtn) attachBuyBehavior(buyBtn, selectedPkg);
+
+    const stickyName = document.getElementById("sticky-bar-name");
+    const stickyPrice = document.getElementById("sticky-bar-price");
+    const stickyBtn = document.getElementById("sticky-buy-btn");
+    if (stickyName) stickyName.textContent = selectedPkg.name;
+    if (stickyPrice) stickyPrice.textContent = priceStr;
+    if (stickyBtn) attachBuyBehavior(stickyBtn, selectedPkg);
+
+    document.querySelectorAll(".bundle-card").forEach(function (card) {
+      const isSelected = card.dataset.packageId === selectedPkg.id;
+      card.classList.toggle("is-selected", isSelected);
+      card.setAttribute("aria-checked", isSelected ? "true" : "false");
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Render Radio-Selectable Package Stack from config.js
      ------------------------------------------------------------------------ */
   function renderPackages() {
     const grid = document.getElementById("packages-grid");
     if (!grid || !packages.length) return;
 
-    // Show Basic ($14.99) first and Complete ($24.99) below on mobile / right on desktop
+    // Order Basic ($14.99) first, Complete ($24.99, pre-selected) below — matches reference flow
     const ordered = packages.slice().sort(function (a, b) {
       return Number(Boolean(a.recommended)) - Number(Boolean(b.recommended));
     });
@@ -212,105 +268,110 @@
     grid.innerHTML = ordered
       .map(function (pkg) {
         const isRec = Boolean(pkg.recommended);
+        const isSelected = selectedPkg && selectedPkg.id === pkg.id;
         const priceStr = formatPrice(pkg.price);
-        const ctaLabel = isRec ? "Get Complete" : "Choose Basic";
-        const cardClasses = isRec ? "package-card package-card-recommended" : "package-card";
-        const btnClasses = isRec ? "btn btn-primary btn-full btn-pkg" : "btn btn-outline btn-full btn-pkg";
-
-        const badgeHtml = isRec && pkg.badge
-          ? '<span class="package-badge">' + escapeHtml(pkg.badge) + "</span>"
-          : "";
-
-        let valueNoteHtml = "";
-        if (isRec && basicPkg && pkg.id !== basicPkg.id) {
-          const extraCount = pkg.pdfCount - basicPkg.pdfCount;
-          const priceDiff = pkg.price - basicPkg.price;
-          if (extraCount > 0 && priceDiff > 0) {
-            valueNoteHtml =
-              '<p class="package-value-note">' +
-              "Includes all " + basicPkg.pdfCount + " core guides + " + extraCount +
-              " extra for just " + formatDiff(priceDiff) + " more" +
-              "</p>";
-          }
-        }
-
-        const basicIncludes = basicPkg ? basicPkg.includes : [];
-        let listItemsHtml = "";
-
-        if (isRec && basicPkg && pkg.id !== basicPkg.id) {
-          const coreGuides = pkg.includes.filter(function (title) {
-            return basicIncludes.indexOf(title) !== -1;
-          });
-          const extraGuides = pkg.includes.filter(function (title) {
-            return basicIncludes.indexOf(title) === -1;
-          });
-
-          listItemsHtml += coreGuides
-            .map(function (title) {
-              return (
-                '<li><span class="item-mark item-mark-yes" aria-hidden="true">&#10003;</span>' +
-                "<span>" + escapeHtml(title) + "</span></li>"
-              );
-            })
-            .join("");
-
-          if (coreGuides.length > 0 && extraGuides.length > 0) {
-            const extraWord = extraGuides.length === 1 ? "guide" : "guides";
-            listItemsHtml +=
-              '<li class="includes-divider" aria-hidden="true">' +
-              "<span>Plus " + extraGuides.length + " additional " + extraWord + "</span>" +
-              "</li>";
-          }
-
-          listItemsHtml += extraGuides
-            .map(function (title) {
-              return (
-                '<li class="is-bonus"><span class="item-mark item-mark-bonus" aria-hidden="true">&#10003;</span>' +
-                "<span>" + escapeHtml(title) + "</span></li>"
-              );
-            })
-            .join("");
-        } else {
-          listItemsHtml = pkg.includes
-            .map(function (title) {
-              return (
-                '<li><span class="item-mark item-mark-yes" aria-hidden="true">&#10003;</span>' +
-                "<span>" + escapeHtml(title) + "</span></li>"
-              );
-            })
-            .join("");
-        }
-
         const guideWord = pkg.pdfCount === 1 ? "PDF guide" : "PDF guides";
 
-        return (
-          '<article class="' + cardClasses + '" data-package-id="' + escapeHtml(pkg.id) + '">' +
-            badgeHtml +
-            '<div class="package-card-header">' +
-              '<div class="package-head-main">' +
-                '<div class="package-head-info">' +
-                  '<h3 class="package-name">' + escapeHtml(pkg.name) + "</h3>" +
-                  '<p class="package-tagline">' + escapeHtml(pkg.tagline) + "</p>" +
+        const bannerHtml = isRec
+          ? '<div class="bundle-banner">' +
+              escapeHtml((pkg.badge || "Best value") + " \u00B7 " + pkg.pdfCount + " PDF guides \u00B7 14 days") +
+            "</div>"
+          : "";
+
+        let pillText = pkg.pdfCount + " " + guideWord;
+        let pillClass = "bundle-pill";
+        if (isRec && basicPkg && pkg.id !== basicPkg.id) {
+          const diff = pkg.price - basicPkg.price;
+          if (diff > 0) {
+            pillText = "Only " + formatDiff(diff) + " more";
+            pillClass = "bundle-pill bundle-pill-soft";
+          }
+        }
+
+        const bullets = isRec && basicPkg
+          ? [
+              "Everything in Basic + " + (pkg.pdfCount - basicPkg.pdfCount) + " extra guides",
+              "Printable evening & morning checklists",
+              "Instant PDF download \u00B7 Read on any device"
+            ]
+          : [
+              "Core 14-day programme + daily workbook",
+              "Instant PDF download \u00B7 Printable pages"
+            ];
+
+        const bulletsHtml = bullets
+          .map(function (line) {
+            return '<li><span class="bundle-check" aria-hidden="true">&#10003;</span><span>' + escapeHtml(line) + "</span></li>";
+          })
+          .join("");
+
+        /* Stacked visual guide breakdown with "+" circle connectors */
+        const breakdownHtml = pkg.includes
+          .map(function (title, index) {
+            const meta = GUIDE_META[title] || { img: "images/cover-1-programme.webp", tag: "PDF" };
+            const plusRow = index < pkg.includes.length - 1
+              ? '<div class="breakdown-plus-row" aria-hidden="true"><span class="breakdown-plus">+</span></div>'
+              : "";
+            return (
+              '<div class="breakdown-item">' +
+                '<div class="breakdown-thumb">' +
+                  '<img src="' + escapeHtml(meta.img) + '" alt="" width="600" height="800" loading="lazy" decoding="async">' +
                 "</div>" +
-                '<div class="package-price-block">' +
-                  '<span class="package-price">' + escapeHtml(priceStr) + "</span>" +
-                  '<span class="package-pdf-count">' + pkg.pdfCount + " " + guideWord + "</span>" +
+                '<span class="breakdown-title">' + escapeHtml(title) + "</span>" +
+                '<span class="breakdown-type">' + escapeHtml(meta.tag) + "</span>" +
+              "</div>" +
+              plusRow
+            );
+          })
+          .join("");
+
+        return (
+          '<div class="bundle-card' + (isSelected ? " is-selected" : "") + '" ' +
+            'role="radio" tabindex="0" ' +
+            'aria-checked="' + (isSelected ? "true" : "false") + '" ' +
+            'data-package-id="' + escapeHtml(pkg.id) + '">' +
+            bannerHtml +
+            '<div class="bundle-body">' +
+              '<div class="bundle-top-row">' +
+                '<span class="bundle-radio" aria-hidden="true"></span>' +
+                '<div class="bundle-title-col">' +
+                  '<h3 class="bundle-name">' + escapeHtml(pkg.name) + "</h3>" +
+                  '<div class="bundle-pill-row">' +
+                    '<span class="' + pillClass + '">' + escapeHtml(pillText) + "</span>" +
+                  "</div>" +
+                  '<p class="bundle-tagline">' + escapeHtml(pkg.tagline) + "</p>" +
+                "</div>" +
+                '<div class="bundle-price-col">' +
+                  '<span class="bundle-price">' + escapeHtml(priceStr) + "</span>" +
                 "</div>" +
               "</div>" +
-              valueNoteHtml +
+              '<ul class="bundle-bullets">' + bulletsHtml + "</ul>" +
+              '<div class="bundle-breakdown">' + breakdownHtml + "</div>" +
             "</div>" +
-            '<ul class="package-includes" aria-label="Included guides">' +
-              listItemsHtml +
-            "</ul>" +
-            '<div class="package-cta-wrap">' +
-              '<a class="' + btnClasses + '" href="#" data-buy-package="' + escapeHtml(pkg.id) + '">' +
-                escapeHtml(ctaLabel) + " &middot; " + escapeHtml(priceStr) +
-              "</a>" +
-            "</div>" +
-          "</article>"
+          "</div>"
         );
       })
       .join("");
+
+    grid.querySelectorAll(".bundle-card").forEach(function (card) {
+      function selectThis() {
+        const id = card.dataset.packageId;
+        const found = packages.find(function (p) { return p.id === id; });
+        if (!found) return;
+        selectedPkg = found;
+        syncSelectedPackageUI();
+      }
+
+      card.addEventListener("click", selectThis);
+      card.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          selectThis();
+        }
+      });
+    });
+
+    syncSelectedPackageUI();
   }
 
   /* ------------------------------------------------------------------------
@@ -406,30 +467,19 @@
   }
 
   /* ------------------------------------------------------------------------
-     Sync guide tags, prices, support email & sticky bar copy from config.js
+     Sync guide tags, prices, support email & buy buttons from config.js
      ------------------------------------------------------------------------ */
   function syncDynamicCopy() {
-    // Prices anywhere marked data-price="<id>"
     document.querySelectorAll("[data-price]").forEach(function (el) {
       const targetPkg = packages.find(function (p) { return p.id === el.dataset.price; });
-      if (targetPkg) {
-        el.textContent = formatPrice(targetPkg.price);
-      }
+      if (targetPkg) el.textContent = formatPrice(targetPkg.price);
     });
 
-    // Complete PDF count in hero trust row
     if (completePkg) {
       const countEl = document.querySelector("[data-complete-count]");
-      if (countEl) {
-        countEl.textContent = completePkg.pdfCount + " PDF guides";
-      }
-      const stickyName = document.getElementById("sticky-bar-name");
-      const stickyPrice = document.getElementById("sticky-bar-price");
-      if (stickyName) stickyName.textContent = completePkg.name;
-      if (stickyPrice) stickyPrice.textContent = formatPrice(completePkg.price);
+      if (countEl) countEl.textContent = completePkg.pdfCount + " PDF guides";
     }
 
-    // Guide card tags ("Basic & Complete" vs "Complete only")
     document.querySelectorAll("[data-guide-title]").forEach(function (card) {
       const title = card.dataset.guideTitle;
       const tagEl = card.querySelector("[data-guide-tag]");
@@ -440,7 +490,6 @@
       tagEl.classList.toggle("tag-complete", !inBasic);
     });
 
-    // Support email placeholders
     document.querySelectorAll("[data-support-email]").forEach(function (el) {
       if (isPlaceholderEmail(supportEmail)) {
         el.textContent = supportEmail;
@@ -453,7 +502,6 @@
       }
     });
 
-    // Bind every [data-buy-package] button on the page
     document.querySelectorAll("[data-buy-package]").forEach(function (btn) {
       const id = btn.dataset.buyPackage;
       const pkg = packages.find(function (p) { return p.id === id; });
@@ -462,17 +510,76 @@
   }
 
   /* ------------------------------------------------------------------------
+     Reusable Carousel Controller (dots, arrows & touch swipe)
+     ------------------------------------------------------------------------ */
+  function initCarousel(opts) {
+    const track = document.getElementById(opts.trackId);
+    const dotsWrap = document.getElementById(opts.dotsId);
+    const prevBtn = opts.prevId ? document.getElementById(opts.prevId) : null;
+    const nextBtn = opts.nextId ? document.getElementById(opts.nextId) : null;
+    if (!track) return;
+
+    const slides = track.children;
+    const total = slides.length;
+    if (!total) return;
+
+    const dots = dotsWrap ? Array.from(dotsWrap.querySelectorAll("button")) : [];
+    let current = 0;
+
+    function goTo(index) {
+      current = ((index % total) + total) % total;
+      track.style.transform = "translateX(-" + (current * 100) + "%)";
+      dots.forEach(function (dot, i) {
+        const active = i === current;
+        dot.classList.toggle("is-active", active);
+        dot.setAttribute("aria-selected", active ? "true" : "false");
+      });
+    }
+
+    dots.forEach(function (dot, i) {
+      dot.addEventListener("click", function () {
+        goTo(i);
+      });
+    });
+
+    if (prevBtn) prevBtn.addEventListener("click", function () { goTo(current - 1); });
+    if (nextBtn) nextBtn.addEventListener("click", function () { goTo(current + 1); });
+
+    // Touch swipe support
+    const container = track.parentElement;
+    if (container) {
+      let startX = 0;
+      let startY = 0;
+      let tracking = false;
+
+      container.addEventListener("touchstart", function (e) {
+        if (!e.touches || !e.touches[0]) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        tracking = true;
+      }, { passive: true });
+
+      container.addEventListener("touchend", function (e) {
+        if (!tracking || !e.changedTouches || !e.changedTouches[0]) return;
+        tracking = false;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          goTo(dx < 0 ? current + 1 : current - 1);
+        }
+      }, { passive: true });
+    }
+  }
+
+  /* ------------------------------------------------------------------------
      FAQ Accordion
      ------------------------------------------------------------------------ */
   function initFaq() {
-    const triggers = document.querySelectorAll(".faq-trigger");
-    triggers.forEach(function (btn) {
+    document.querySelectorAll(".faq-trigger").forEach(function (btn) {
       btn.addEventListener("click", function () {
         const expanded = btn.getAttribute("aria-expanded") === "true";
-        const panelId = btn.getAttribute("aria-controls");
-        const panel = panelId ? document.getElementById(panelId) : null;
+        const panel = document.getElementById(btn.getAttribute("aria-controls"));
         if (!panel) return;
-
         btn.setAttribute("aria-expanded", expanded ? "false" : "true");
         panel.hidden = expanded;
       });
@@ -484,26 +591,29 @@
      ------------------------------------------------------------------------ */
   function initObservers() {
     const packagesSection = document.getElementById("packages");
-    const heroCtaArea = document.getElementById("hero-cta-area");
     const stickyBar = document.getElementById("sticky-mobile-bar");
     const mobileQuery = window.matchMedia("(max-width: 767.98px)");
 
     let packagesVisible = false;
-    let heroCtaVisible = true;
+    let passedTop = false;
     let viewContentFired = false;
 
     function updateStickyBar() {
       if (!stickyBar) return;
-      const shouldShow = mobileQuery.matches && !packagesVisible && !heroCtaVisible;
+      const shouldShow = mobileQuery.matches && passedTop && !packagesVisible;
       stickyBar.hidden = !shouldShow;
       document.body.classList.toggle("sticky-bar-visible", shouldShow);
+    }
+
+    function checkScroll() {
+      passedTop = window.scrollY > 360;
+      updateStickyBar();
     }
 
     if ("IntersectionObserver" in window && packagesSection) {
       const pkgObserver = new IntersectionObserver(
         function (entries) {
-          const entry = entries[0];
-          packagesVisible = entry.isIntersecting;
+          packagesVisible = entries[0].isIntersecting;
           if (packagesVisible && !viewContentFired) {
             viewContentFired = true;
             trackEvent("ViewContent");
@@ -513,33 +623,13 @@
         { threshold: 0.08 }
       );
       pkgObserver.observe(packagesSection);
-
-      if (heroCtaArea) {
-        const heroObserver = new IntersectionObserver(
-          function (entries) {
-            heroCtaVisible = entries[0].isIntersecting;
-            updateStickyBar();
-          },
-          { threshold: 0.05 }
-        );
-        heroObserver.observe(heroCtaArea);
-      }
-    } else {
-      // Fallback for very old WebViews
-      window.addEventListener("scroll", function () {
-        if (!packagesSection) return;
-        const rect = packagesSection.getBoundingClientRect();
-        packagesVisible = rect.top < window.innerHeight && rect.bottom > 0;
-        heroCtaVisible = window.scrollY < 320;
-        updateStickyBar();
-      }, { passive: true });
     }
 
+    window.addEventListener("scroll", checkScroll, { passive: true });
     if (typeof mobileQuery.addEventListener === "function") {
       mobileQuery.addEventListener("change", updateStickyBar);
-    } else if (typeof mobileQuery.addListener === "function") {
-      mobileQuery.addListener(updateStickyBar);
     }
+    checkScroll();
   }
 
   /* ------------------------------------------------------------------------
@@ -588,11 +678,7 @@
       }
       lastTrigger = trigger || null;
       titleEl.textContent = entry.title;
-      bodyEl.innerHTML = entry.paragraphs
-        .map(function (p) {
-          return "<p>" + escapeHtml(p) + "</p>";
-        })
-        .join("");
+      bodyEl.innerHTML = entry.paragraphs.map(function (p) { return "<p>" + escapeHtml(p) + "</p>"; }).join("");
       modal.hidden = false;
       document.body.classList.add("modal-open");
       if (closeBtn) closeBtn.focus();
@@ -601,29 +687,17 @@
     function closeModal() {
       modal.hidden = true;
       document.body.classList.remove("modal-open");
-      if (lastTrigger && typeof lastTrigger.focus === "function") {
-        lastTrigger.focus();
-      }
+      if (lastTrigger && typeof lastTrigger.focus === "function") lastTrigger.focus();
     }
 
     document.querySelectorAll("[data-open-modal]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        openModal(btn.dataset.openModal, btn);
-      });
+      btn.addEventListener("click", function () { openModal(btn.dataset.openModal, btn); });
     });
 
     if (closeBtn) closeBtn.addEventListener("click", closeModal);
     if (doneBtn) doneBtn.addEventListener("click", closeModal);
-
-    modal.addEventListener("click", function (event) {
-      if (event.target === modal) closeModal();
-    });
-
-    document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" && !modal.hidden) {
-        closeModal();
-      }
-    });
+    modal.addEventListener("click", function (event) { if (event.target === modal) closeModal(); });
+    document.addEventListener("keydown", function (event) { if (event.key === "Escape" && !modal.hidden) closeModal(); });
   }
 
   /* ------------------------------------------------------------------------
@@ -639,20 +713,13 @@
     let closeTimer = null;
 
     function openSidebar() {
-      if (closeTimer) {
-        clearTimeout(closeTimer);
-        closeTimer = null;
-      }
-      if (toastEl) {
-        if (toastTimer) clearTimeout(toastTimer);
-        toastEl.hidden = true;
-      }
+      if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+      if (toastEl) { if (toastTimer) clearTimeout(toastTimer); toastEl.hidden = true; }
       sidebar.hidden = false;
       backdrop.hidden = false;
       sidebar.setAttribute("aria-hidden", "false");
       toggleBtn.setAttribute("aria-expanded", "true");
       document.body.classList.add("sidebar-open");
-      // Force reflow so CSS transition runs smoothly
       void sidebar.offsetWidth;
       sidebar.classList.add("is-open");
       backdrop.classList.add("is-open");
@@ -671,46 +738,38 @@
         backdrop.hidden = true;
         closeTimer = null;
       }, 260);
-      if (restoreFocus && typeof toggleBtn.focus === "function") {
-        toggleBtn.focus();
-      }
+      if (restoreFocus && typeof toggleBtn.focus === "function") toggleBtn.focus();
     }
 
     toggleBtn.addEventListener("click", function () {
-      const isExpanded = toggleBtn.getAttribute("aria-expanded") === "true";
-      if (isExpanded) {
-        closeSidebar(false);
-      } else {
-        openSidebar();
-      }
+      if (toggleBtn.getAttribute("aria-expanded") === "true") closeSidebar(false);
+      else openSidebar();
     });
-
-    if (closeBtn) {
-      closeBtn.addEventListener("click", function () {
-        closeSidebar(true);
-      });
-    }
-
-    backdrop.addEventListener("click", function () {
-      closeSidebar(true);
-    });
-
+    if (closeBtn) closeBtn.addEventListener("click", function () { closeSidebar(true); });
+    backdrop.addEventListener("click", function () { closeSidebar(true); });
     sidebar.querySelectorAll("a[href^='#']").forEach(function (link) {
-      link.addEventListener("click", function () {
-        closeSidebar(false);
-      });
+      link.addEventListener("click", function () { closeSidebar(false); });
     });
-
     document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" && !sidebar.hidden) {
-        closeSidebar(true);
-      }
+      if (event.key === "Escape" && !sidebar.hidden) closeSidebar(true);
     });
   }
 
   /* ------------------------------------------------------------------------
      Boot
      ------------------------------------------------------------------------ */
+  initCarousel({
+    trackId: "gallery-track",
+    dotsId: "gallery-dots",
+    prevId: "gallery-prev",
+    nextId: "gallery-next"
+  });
+  initCarousel({
+    trackId: "recognition-track",
+    dotsId: "rec-dots",
+    prevId: "rec-prev",
+    nextId: "rec-next"
+  });
   renderPackages();
   renderComparisonTable();
   syncDynamicCopy();
