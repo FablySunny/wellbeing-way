@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Checkout | The Wellbeing Way</title>
+    <script src="https://cdn.whop.com/elements/amber/elements.js" data-whop-elements></script>
+  </head>
+  <body>
+    <div id="checkout"></div>
+    <script type="module">
+      const query = new URLSearchParams(location.search);
+      if (query.get("status") === "succeeded") location.replace("/thank-you/");
+
+      const plan = query.get("p") === "complete"
+        ? "plan_Y2UqHsZyOPUOb"
+        : "plan_QX2Qdn99Kv2e0";
+
+      const checkout = window.WhopElements().checkout.create({
+        plan,
+        returnUrl: location.origin + "/checkout.html?p=" + (query.get("p") || "basic"),
+        onComplete: () => location.assign("/thank-you/"),
+      });
+      checkout.create("checkout").mount("#checkout");
+    </script>
+  </body>
+</html>
