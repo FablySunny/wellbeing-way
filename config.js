@@ -43,5 +43,5 @@ const PACKAGES = [
 ];
 
 const CURRENCY = "USD";
-const SUPPORT_EMAIL = "[support@yourdomain.com]";
+const SUPPORT_EMAIL = "thewellbeingwaycontact@gmail.com";
 const META_PIXEL_ID = ""; // leave empty until ready; skip the pixel when empty

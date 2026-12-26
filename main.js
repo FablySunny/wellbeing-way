@@ -13,7 +13,7 @@
     ? PACKAGES
     : [];
   const currency = typeof CURRENCY === "string" && CURRENCY ? CURRENCY : "USD";
-  const supportEmail = typeof SUPPORT_EMAIL === "string" ? SUPPORT_EMAIL : "[support@yourdomain.com]";
+  const supportEmail = typeof SUPPORT_EMAIL === "string" ? SUPPORT_EMAIL : "thewellbeingwaycontact@gmail.com";
   const metaPixelId = typeof META_PIXEL_ID === "string" ? META_PIXEL_ID.trim() : "";
 
   const completePkg = packages.find(function (p) { return p.recommended; }) || packages[packages.length - 1];
